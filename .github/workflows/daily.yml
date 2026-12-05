@@ -1,0 +1,19 @@
+name: daily-brief
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 09:00 Asia/Shanghai
+  workflow_dispatch:
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install .
+      - run: grok-radar --out brief.md
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+      - uses: actions/upload-artifact@v4
+        with: { name: brief, path: brief.md }
